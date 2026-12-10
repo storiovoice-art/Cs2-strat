@@ -1,0 +1,8 @@
+{
+  "appId": "de.stratplanner.app",
+  "appName": "Strat Planner",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0e1015"
+  }
+}
