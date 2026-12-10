@@ -102,7 +102,11 @@ export function strategiesPage(route: Route): Page {
     let items = all.filter((s) => {
       if (state.side && s.side !== state.side) return false;
       if (state.map && s.map !== state.map) return false;
-      if (q && !norm(s.name + ' ' + tokensToPlain(s.desc) + ' ' + (mapName(s.map) ?? '')).includes(q)) return false;
+      if (q) {
+        // Suche über Name, Map und alle Phasen (Name + Beschreibung)
+        const phaseText = s.phases.map((p) => p.name + ' ' + tokensToPlain(p.desc)).join(' ');
+        if (!norm(s.name + ' ' + phaseText + ' ' + (mapName(s.map) ?? '')).includes(q)) return false;
+      }
       return true;
     });
     items = [...items].sort((a, b) => {

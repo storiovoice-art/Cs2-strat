@@ -2071,3 +2071,158 @@ body:not(.is-ready) .view {
   opacity: 0.7;
   box-shadow: none;
 }
+
+/* ==========================================================================
+   Phasen
+   ========================================================================== */
+
+.is-hidden {
+  display: none !important;
+}
+.card-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.card-meta-item + .card-meta-item::before {
+  content: '·';
+  margin-right: 4px;
+}
+.phase-tabs {
+  padding-bottom: 4px;
+}
+.phase-tab {
+  gap: 8px;
+}
+.phase-num {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 800;
+}
+.phase-tab.is-active .phase-num {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.phase-add {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+  color: var(--accent-2);
+  border-style: dashed;
+}
+
+/* Im Pop-up */
+.phase-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.phase-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.phase-counter {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.phase-tools {
+  display: flex;
+  gap: 2px;
+}
+.phase-tool[disabled] {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.phase-tool.is-danger {
+  color: var(--danger);
+}
+
+/* Detailansicht */
+.phase-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.phase-viewer .pill-row {
+  margin: 0 -16px;
+  padding: 2px 16px;
+}
+.phase-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -8px;
+}
+.phase-nav .icon-btn[disabled] {
+  opacity: 0.25;
+  pointer-events: none;
+}
+.phase-nav-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.phase-title {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.phase-pos {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.phase-slide {
+  min-height: 90px;
+  padding-top: 4px;
+  touch-action: pan-y;
+}
+.slide-from-right {
+  animation: slideFromRight 0.3s var(--ease-out);
+}
+.slide-from-left {
+  animation: slideFromLeft 0.3s var(--ease-out);
+}
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+}
+.phase-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+.phase-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  transition: width 0.25s var(--ease-out), background 0.2s;
+}
+.phase-dots span.is-active {
+  width: 20px;
+  background: var(--accent);
+}

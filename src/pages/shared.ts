@@ -40,9 +40,11 @@ export function strategyCard(s: Strategy, opts: { compact?: boolean } = {}) {
       strategyActions(s);
     },
   });
-  const preview = isEmptyDesc(s.desc)
+  // Vorschau: erste Phase mit Inhalt
+  const firstDesc = s.phases.find((p) => !isEmptyDesc(p.desc))?.desc ?? [];
+  const preview = isEmptyDesc(firstDesc)
     ? h('p', { class: 'card-desc is-empty' }, 'Keine Beschreibung')
-    : h('div', { class: `card-desc rich${opts.compact ? ' clamp-2' : ' clamp-3'}`, html: tokensToHtml(s.desc) });
+    : h('div', { class: `card-desc rich${opts.compact ? ' clamp-2' : ' clamp-3'}`, html: tokensToHtml(firstDesc) });
   return h(
     'article',
     {
@@ -60,7 +62,12 @@ export function strategyCard(s: Strategy, opts: { compact?: boolean } = {}) {
       more,
     ),
     preview,
-    h('div', { class: 'card-meta', html: icon('clock', 'ico ico--xs') }, relTime(s.updatedAt)),
+    h(
+      'div',
+      { class: 'card-meta' },
+      h('span', { class: 'card-meta-item', html: icon('clock', 'ico ico--xs') }, relTime(s.updatedAt)),
+      h('span', { class: 'card-meta-item', html: icon('list', 'ico ico--xs') }, phaseCountLabel(s.phases.length)),
+    ),
   );
 }
 
@@ -103,4 +110,8 @@ export function emptyState(opts: { icon: string; title: string; text: string; ac
 
 export function sectionTitle(text: string, extra?: HTMLElement | null) {
   return h('div', { class: 'section-title' }, h('h2', null, text), extra ?? null);
+}
+
+export function phaseCountLabel(n: number) {
+  return n === 1 ? '1 Phase' : `${n} Phasen`;
 }

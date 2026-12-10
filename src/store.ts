@@ -8,9 +8,37 @@ export type Token =
   | { t: 'text'; v: string }
   | { t: 'mention'; kind: MentionKind; id: string; label: string };
 
+/**
+ * Reserviert für den späteren Map-Editor: Zustand der Karte in einer Phase
+ * (z. B. Positionen, Smokes, Laufwege). Wird derzeit nur unverändert mitgespeichert.
+ */
+export interface PhaseMapState {
+  map?: string;
+  markers: { id: string; x: number; y: number; label?: string; kind?: string }[];
+  [key: string]: unknown;
+}
+
+/** Ein Abschnitt einer Strategie, z. B. Default, Execute, Post-Plant. */
+export interface Phase {
+  id: string;
+  name: string;
+  desc: Token[];
+  order: number;
+  mapState?: PhaseMapState;
+}
+
+export const DEFAULT_PHASE_NAME = 'Hauptplan';
+export const PHASE_PRESETS = ['Default', 'Execute', 'Post-Plant', 'Retake', 'Fallback'];
+
 export interface Strategy {
   id: string;
   name: string;
+  /** Phasen, sortiert nach `order`. Es gibt immer mindestens eine. */
+  phases: Phase[];
+  /**
+   * Beschreibung der ersten Phase – nur als Kopie für ältere App-Versionen und
+   * Exportdateien ohne Phasen. Maßgeblich sind die Phasen.
+   */
   desc: Token[];
   map: string | null;
   side: Side | null;
@@ -36,7 +64,8 @@ export interface MapData {
 }
 
 export interface AppData {
-  version: 1;
+  /** 1 = ohne Phasen, 2 = mit Phasen */
+  version: 2;
   strategies: Strategy[];
   members: Member[];
   maps: Record<string, MapData>;
@@ -44,10 +73,12 @@ export interface AppData {
 }
 
 const KEY = 'strat-planner-data';
+/** Sicherheitskopie der Daten vor der Phasen-Migration (wird nur einmal geschrieben). */
+const PRE_PHASES_BACKUP_KEY = 'strat-planner-data-before-phases';
 export const EXPORT_APP_ID = 'strat-planner';
 
 function empty(): AppData {
-  return { version: 1, strategies: [], members: [], maps: {}, meta: {} };
+  return { version: 2, strategies: [], members: [], maps: {}, meta: {} };
 }
 
 let data: AppData = empty();
@@ -82,14 +113,39 @@ function commit() {
   return persist();
 }
 
-export async function loadData(): Promise<void> {
+let loading: Promise<void> | null = null;
+
+/** Lädt die Daten. Mehrfache Aufrufe teilen sich denselben Ladevorgang (Migration läuft nur einmal). */
+export function loadData(): Promise<void> {
+  if (!loading) loading = doLoad();
+  return loading;
+}
+
+async function doLoad(): Promise<void> {
+  let value: string | null = null;
   try {
-    const { value } = await Preferences.get({ key: KEY });
-    if (value) data = sanitizeData(JSON.parse(value));
+    value = (await Preferences.get({ key: KEY })).value;
+    if (!value) return;
+    const raw = JSON.parse(value);
+    const needsMigration = needsPhaseMigration(raw);
+    if (needsMigration) {
+      // Vor der Umstellung eine unveränderte Kopie ablegen (nur beim allerersten Mal).
+      const { value: existingBackup } = await Preferences.get({ key: PRE_PHASES_BACKUP_KEY });
+      if (!existingBackup) await Preferences.set({ key: PRE_PHASES_BACKUP_KEY, value });
+    }
+    data = sanitizeData(raw);
+    if (needsMigration) await persist();
   } catch (e) {
     console.error('Laden fehlgeschlagen', e);
     data = empty();
   }
+}
+
+/** Alte Daten (Version 1) oder Strategien ohne Phasen müssen umgestellt werden. */
+function needsPhaseMigration(raw: unknown): boolean {
+  if (!isObj(raw)) return false;
+  if (raw.version !== 2) return true;
+  return Array.isArray(raw.strategies) && raw.strategies.some((s: any) => !isObj(s) || !Array.isArray(s.phases) || !s.phases.length);
 }
 
 // ---------------------------------------------------------------------------
@@ -106,21 +162,35 @@ export const getMeta = () => data.meta;
 // Strategien
 // ---------------------------------------------------------------------------
 
-export function saveStrategy(input: Omit<Strategy, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Strategy {
+export interface StrategyInput {
+  id?: string;
+  name: string;
+  phases: Omit<Phase, 'order'>[];
+  map: string | null;
+  side: Side | null;
+}
+
+export function saveStrategy(input: StrategyInput): Strategy {
   const now = Date.now();
   const existing = input.id ? getStrategy(input.id) : undefined;
+  const phases: Phase[] = (input.phases.length ? input.phases : [{ id: uid(), name: DEFAULT_PHASE_NAME, desc: [] }]).map((p, i) => ({
+    ...p,
+    order: i,
+  }));
+  const desc = phases[0].desc;
   let s: Strategy;
   if (existing) {
     Object.assign(existing, {
       name: input.name,
-      desc: input.desc,
+      phases,
+      desc,
       map: input.map,
       side: input.side,
       updatedAt: now,
     });
     s = existing;
   } else {
-    s = { ...input, id: uid(), createdAt: now, updatedAt: now };
+    s = { name: input.name, phases, desc, map: input.map, side: input.side, id: uid(), createdAt: now, updatedAt: now };
     data.strategies.push(s);
   }
   commit();
@@ -279,6 +349,43 @@ function sanitizeToken(t: unknown): Token | null {
   return null;
 }
 
+const sanitizeTokens = (v: unknown): Token[] =>
+  (Array.isArray(v) ? v : []).map(sanitizeToken).filter((t: Token | null): t is Token => !!t);
+
+/**
+ * Liefert Phasen und die Kopie der ersten Beschreibung.
+ * Strategien ohne Phasen (alte Daten/alte Exporte) bekommen genau eine Phase „Hauptplan“
+ * mit ihrer bisherigen Beschreibung. Die ID ist fest, damit nie doppelte Phasen entstehen.
+ */
+function sanitizePhases(s: Record<string, any>, strategyId: string): { phases: Phase[]; desc: Token[] } {
+  const rawPhases: Record<string, any>[] = Array.isArray(s.phases) ? s.phases.filter(isObj) : [];
+  let phases: Phase[];
+  if (!rawPhases.length) {
+    phases = [{ id: `${strategyId}-hauptplan`, name: DEFAULT_PHASE_NAME, desc: sanitizeTokens(s.desc), order: 0 }];
+  } else {
+    const seen = new Set<string>();
+    phases = rawPhases
+      .map((p, i) => {
+        let pid = str(p.id, 100);
+        if (!pid || seen.has(pid)) pid = uid();
+        seen.add(pid);
+        const phase: Phase = {
+          id: pid,
+          name: str(p.name, 60) || `Phase ${i + 1}`,
+          desc: sanitizeTokens(p.desc),
+          order: num(p.order, i),
+        };
+        if (isObj(p.mapState)) {
+          phase.mapState = { ...p.mapState, markers: Array.isArray(p.mapState.markers) ? p.mapState.markers.filter(isObj) : [] } as PhaseMapState;
+        }
+        return { phase, i };
+      })
+      .sort((a, b) => a.phase.order - b.phase.order || a.i - b.i)
+      .map(({ phase }, i) => ({ ...phase, order: i }));
+  }
+  return { phases, desc: phases[0].desc };
+}
+
 function sanitizeData(raw: Record<string, any>): AppData {
   const now = Date.now();
   const ids = new Set<string>();
@@ -292,10 +399,11 @@ function sanitizeData(raw: Record<string, any>): AppData {
     .filter(isObj)
     .map((s: Record<string, any>) => {
       const createdAt = num(s.createdAt, now);
+      const id = freshId(s.id);
       return {
-        id: freshId(s.id),
+        id,
         name: str(s.name, 200) || 'Unbenannte Strategie',
-        desc: (Array.isArray(s.desc) ? s.desc : []).map(sanitizeToken).filter((t: Token | null): t is Token => !!t),
+        ...sanitizePhases(s, id),
         map: str(s.map, 100) || null,
         side: s.side === 'T' || s.side === 'CT' ? s.side : null,
         createdAt,
@@ -322,5 +430,5 @@ function sanitizeData(raw: Record<string, any>): AppData {
     }
   }
   const meta = isObj(raw.meta) ? { lastExport: typeof raw.meta.lastExport === 'number' ? raw.meta.lastExport : undefined } : {};
-  return { version: 1, strategies, members, maps, meta };
+  return { version: 2, strategies, members, maps, meta };
 }

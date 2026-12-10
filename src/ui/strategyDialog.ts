@@ -2,7 +2,7 @@
 import { MAPS } from '../data/maps';
 import { saveStrategy, type Side, type Strategy } from '../store';
 import { h } from './dom';
-import { createMentionEditor } from './mentionEditor';
+import { createPhaseEditor } from './phaseEditor';
 import { confirmDialog, openDialog, toast } from './overlay';
 
 export function openStrategyDialog(existing?: Strategy, onSaved?: (s: Strategy) => void) {
@@ -80,9 +80,8 @@ export function openStrategyDialog(existing?: Strategy, onSaved?: (s: Strategy) 
   const btnRow = h('div', { class: 'btn-row' });
   const footer = h('div', { class: 'foot-stack' }, btnRow);
 
-  const editor = createMentionEditor({
-    initial: existing?.desc ?? [],
-    placeholder: 'Ablauf beschreiben … Tippe @ für Spieler und / für Waffen & Granaten.',
+  const editor = createPhaseEditor({
+    initial: existing?.phases ?? [],
     suggestHost: footer,
   });
 
@@ -92,7 +91,7 @@ export function openStrategyDialog(existing?: Strategy, onSaved?: (s: Strategy) 
     h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Strategie-Name'), nameInput, nameError),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Map ', h('em', null, 'optional')), mapRow),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Seite ', h('em', null, 'optional')), sideSeg),
-    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Strategie-Beschreibung'), editor.root),
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Phasen & Beschreibung'), editor.root),
   );
 
   const startState = JSON.stringify([existing?.name ?? '', map, side]);
@@ -124,7 +123,7 @@ export function openStrategyDialog(existing?: Strategy, onSaved?: (s: Strategy) 
       nameInput.focus();
       return;
     }
-    const s = saveStrategy({ id: existing?.id, name, desc: editor.getTokens(), map, side });
+    const s = saveStrategy({ id: existing?.id, name, phases: editor.getPhases(), map, side });
     dlg.close(true);
     toast(existing ? 'Strategie gespeichert' : 'Strategie angelegt', { kind: 'ok' });
     onSaved?.(s);
