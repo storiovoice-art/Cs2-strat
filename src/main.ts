@@ -1,4 +1,5 @@
 import './styles.css';
+import { appearancePage } from './pages/appearance';
 import { homePage } from './pages/home';
 import { mapsPage } from './pages/maps';
 import { roleTestPage } from './pages/roleTest';
@@ -10,6 +11,7 @@ import { teamPage } from './pages/team';
 import { exitApp, onBackButton } from './platform';
 import { currentRoute, navigate, onRouteChange } from './router';
 import { loadData, subscribe } from './store';
+import { isMenuRight, loadAppearance } from './theme';
 import { h } from './ui/dom';
 import { icon } from './ui/icons';
 import { closeTopLayer, hasOpenLayer, toast } from './ui/overlay';
@@ -35,7 +37,7 @@ let strategiesOpen = true;
 
 function navItem(opts: { ico: string; label: string; route?: string; onClick?: () => void; sub?: boolean; badge?: string }) {
   const r = currentRoute();
-  const active = opts.route !== undefined && (r.path === opts.route || (opts.route === '/strategies' && r.path.startsWith('/strategy/')));
+  const active = opts.route !== undefined && (r.path === opts.route || (opts.route === '/strategies' && r.path.startsWith('/strategy/')) || (opts.route === '/settings' && r.path.startsWith('/settings/')));
   return h(
     'button',
     {
@@ -116,7 +118,7 @@ const drawerIsOpen = () => document.body.classList.contains('drawer-open');
 menuBtn.addEventListener('click', openDrawer);
 drawerScrim.addEventListener('click', closeDrawer);
 
-// Wischen nach links schließt das Menü, Wischen vom linken Rand öffnet es.
+// Wischen zur Menüseite schließt das Menü, Wischen vom Bildschirmrand öffnet es (Seite einstellbar).
 let touchX = 0;
 let touchY = 0;
 let edgeSwipe = false;
@@ -126,7 +128,7 @@ document.addEventListener(
     const t = e.touches[0];
     touchX = t.clientX;
     touchY = t.clientY;
-    edgeSwipe = t.clientX < 18 && !hasOpenLayer();
+    edgeSwipe = (isMenuRight() ? t.clientX > window.innerWidth - 18 : t.clientX < 18) && !hasOpenLayer();
   },
   { passive: true },
 );
@@ -134,7 +136,7 @@ document.addEventListener(
   'touchend',
   (e) => {
     const t = e.changedTouches[0];
-    const dx = t.clientX - touchX;
+    const dx = (t.clientX - touchX) * (isMenuRight() ? -1 : 1);
     const dy = Math.abs(t.clientY - touchY);
     if (drawerIsOpen() && dx < -60 && dy < 60) closeDrawer();
     else if (edgeSwipe && dx > 60 && dy < 60) openDrawer();
@@ -158,7 +160,7 @@ function resolvePage(): Page {
     case 'maps':
       return mapsPage();
     case 'settings':
-      return settingsPage();
+      return r.parts[1] === 'appearance' ? appearancePage() : settingsPage();
     case 'roletest':
       return roleTestPage();
     default:
@@ -225,7 +227,7 @@ document.addEventListener('keydown', (e) => {
 // --- Start -----------------------------------------------------------------
 
 (async () => {
-  await loadData();
+  await Promise.all([loadData(), loadAppearance()]);
   render();
   requestAnimationFrame(() => document.body.classList.add('is-ready'));
 })();

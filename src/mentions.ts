@@ -52,6 +52,7 @@ export function chipHtml(m: MentionRef, editable: boolean): string {
   const cls = `chip chip--${m.kind}${missing ? ' chip--missing' : ''}`;
   const attrs =
     `class="${cls}" data-kind="${m.kind}" data-id="${esc(m.id)}" data-label="${esc(label)}"` +
+    (m.kind === 'item' ? ` data-cat="${getItem(m.id)?.cat ?? 'knife'}"` : '') +
     (editable ? ' contenteditable="false"' : '') +
     (missing ? ' title="Nicht mehr im Team"' : '');
   const inner =

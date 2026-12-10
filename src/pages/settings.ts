@@ -1,5 +1,6 @@
 // Einstellungen: Backup exportieren/importieren, alles löschen.
 import { backupFileName, isNative, pickTextFile, saveToDocuments, shareFile } from '../platform';
+import { navigate } from '../router';
 import { clearAll, exportJson, getMembers, getMeta, getStrategies, importData, markExported, parseBackup } from '../store';
 import { fullDate, h } from '../ui/dom';
 import { icon } from '../ui/icons';
@@ -15,6 +16,12 @@ export function settingsPage(): Page {
     el.innerHTML = '';
     const meta = getMeta();
     el.append(
+      h('h2', { class: 'group-title' }, 'Darstellung'),
+      h(
+        'div',
+        { class: 'card settings-group' },
+        row('palette', 'Darstellung', 'Farben, Chips, Schriftgröße und Layout anpassen', () => navigate('/settings/appearance')),
+      ),
       h('h2', { class: 'group-title' }, 'Daten sichern'),
       h(
         'div',
