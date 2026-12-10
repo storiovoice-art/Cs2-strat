@@ -1,0 +1,59 @@
+# Strat Planner
+
+Android-App zum Planen von Counter-Strike-2-Strategien. Läuft komplett offline – alle Daten bleiben auf dem Gerät, es gibt kein Konto und keinen Server.
+
+## Funktionen
+
+- **Startseite** mit Übersicht, zuletzt bearbeiteten Strategien und Schnellzugriff „Strategie anlegen“
+- **Seitenmenü** (☰ oben links): Strategien (anlegen / verwalten), Team, Maps, Einstellungen
+- **Strategie anlegen**: Name, Beschreibung, optional Map und Seite (T/CT)
+  - `@` öffnet eine Liste mit Player1–Player5, weiteren Rollen und eigenen Teammitgliedern
+  - `/` öffnet alle Waffen und Items nach Kategorien, durchsuchbar (z. B. `/ak`, `/smoke`, `/kit`)
+  - Erwähnungen erscheinen als farbige Chips (Waffen mit eigenem Symbol) und werden als Ganzes gelöscht
+- **Strategie verwalten**: Suche, Filter (T/CT, Map), Sortierung; öffnen, bearbeiten, duplizieren, löschen (mit „Rückgängig“)
+- **Team**: Mitglieder mit Name und optionaler Rolle
+- **Maps**: Platzhalter, vorbereitet für einen späteren Map-Editor
+- **Einstellungen**: Backup exportieren/importieren (JSON-Datei), alles löschen
+
+Alle Waffen-Symbole sind selbst gezeichnete SVG-Grafiken (`src/data/icons.ts`), keine Original-Grafiken von Valve.
+
+## APK herunterladen
+
+Jeder Push baut über GitHub Actions automatisch eine installierbare APK:
+
+- **Releases** (rechts auf der Repo-Startseite): Vorab-Version `apk-<branch-name>` → `StratPlanner.apk`
+- alternativ unter **Actions** → letzter Lauf „Android APK“ → Abschnitt *Artifacts* (ZIP mit der APK)
+
+Die APK ist immer mit demselben Schlüssel signiert (`android/app/strat-planner.keystore`), dadurch lässt sich jede neue Version als Update installieren, ohne dass gespeicherte Daten verloren gehen. Der Schlüssel ist nur für die private Installation gedacht, nicht für den Play Store.
+
+## Technik
+
+- [Capacitor 9](https://capacitorjs.com) (Android-Hülle) + Vite + TypeScript, ohne UI-Framework
+- Daten: `@capacitor/preferences` (lokal), Backup über `@capacitor/filesystem` und `@capacitor/share`
+
+```
+src/
+  main.ts            App-Gerüst, Seitenmenü, Routing, Zurück-Taste
+  store.ts           Datenmodell, lokales Speichern, Backup
+  mentions.ts        Erwähnungen (@ / /) und Chips
+  data/items.ts      Waffen und Items nach Kategorien
+  data/icons.ts      eigene SVG-Symbole
+  data/maps.ts       Map-Liste (später Map-Editor)
+  ui/                Dialoge, Editor mit Erwähnungen, Icons
+  pages/             Startseite, Strategien, Detail, Team, Maps, Einstellungen
+android/             natives Android-Projekt (Capacitor)
+```
+
+## Selbst bauen
+
+Voraussetzungen: Node.js 24, JDK 21, Android SDK.
+
+```bash
+npm ci
+npm run build          # Web-App nach dist/
+npx cap sync android   # in das Android-Projekt kopieren
+cd android && ./gradlew assembleRelease
+# APK: android/app/build/outputs/apk/release/app-release.apk
+```
+
+Zum Entwickeln im Browser: `npm run dev`.
