@@ -31,8 +31,13 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Android SDK einrichten
-        uses: android-actions/setup-android@v3
+      # Das Android SDK ist auf den GitHub-Runnern vorinstalliert, es müssen nur die Lizenzen akzeptiert werden.
+      - name: Android SDK prüfen
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n1)
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
 
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v4
