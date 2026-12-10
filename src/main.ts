@@ -1,6 +1,7 @@
 import './styles.css';
 import { homePage } from './pages/home';
 import { mapsPage } from './pages/maps';
+import { roleTestPage } from './pages/roleTest';
 import { settingsPage } from './pages/settings';
 import type { Page } from './pages/shared';
 import { strategiesPage } from './pages/strategies';
@@ -95,6 +96,7 @@ function renderDrawer() {
       group,
       navItem({ ico: 'users', label: 'Team', route: '/team' }),
       navItem({ ico: 'map', label: 'Maps', route: '/maps', badge: 'bald' }),
+      navItem({ ico: 'sparkle', label: 'Rollen-Test', route: '/roletest' }),
       navItem({ ico: 'settings', label: 'Einstellungen', route: '/settings' }),
     ),
     h('div', { class: 'drawer-foot', html: icon('shield', 'ico ico--xs') + 'Offline · Daten nur auf diesem Gerät' }),
@@ -157,6 +159,8 @@ function resolvePage(): Page {
       return mapsPage();
     case 'settings':
       return settingsPage();
+    case 'roletest':
+      return roleTestPage();
     default:
       return homePage();
   }
@@ -197,6 +201,7 @@ let lastBack = 0;
 onBackButton(() => {
   if (closeTopLayer()) return;
   if (drawerIsOpen()) return closeDrawer();
+  if (page?.onBack?.()) return;
   if (currentRoute().path !== '/') {
     if (history.length > 1) history.back();
     else navigate('/', { replace: true });

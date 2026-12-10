@@ -13,6 +13,7 @@ Android-App zum Planen von Counter-Strike-2-Strategien. Läuft komplett offline 
 - **Strategie verwalten**: Suche, Filter (T/CT, Map), Sortierung; öffnen, bearbeiten, duplizieren, löschen (mit „Rückgängig“)
 - **Team**: Mitglieder mit Name und optionaler Rolle
 - **Maps**: Platzhalter, vorbereitet für einen späteren Map-Editor
+- **Rollen-Test**: Präferenzen (Schieberegler, Waffen, Seite) und 12 Situationsfragen ergeben per Punktesystem die passende Rolle (Entry, Support, Lurker, AWPer, IGL, Anchor). Ergebnisse lassen sich speichern, löschen und einem Teammitglied zuordnen. Eigener Speicherbereich, rein lokal.
 - **Einstellungen**: Backup exportieren/importieren (JSON-Datei), alles löschen
 
 Alle Waffen-Symbole sind selbst gezeichnete SVG-Grafiken (`src/data/icons.ts`), keine Original-Grafiken von Valve.
@@ -40,6 +41,7 @@ src/
   data/icons.ts      eigene SVG-Symbole
   data/maps.ts       Map-Liste (später Map-Editor)
   ui/                Dialoge, Editor mit Erwähnungen, Icons
+  roletest/          Rollen-Test: Fragen, Punktevergabe, eigener Speicher
   pages/             Startseite, Strategien, Detail, Team, Maps, Einstellungen
 android/             natives Android-Projekt (Capacitor)
 ```

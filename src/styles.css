@@ -1760,3 +1760,314 @@ body:not(.is-ready) .view {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   Rollen-Test
+   ========================================================================== */
+
+.rt-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rt-role-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.rt-pct {
+  color: var(--accent-2);
+  font-weight: 750;
+}
+.rt-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 10px;
+}
+.rt-mini-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.rt-mini-pct {
+  text-align: right;
+  font-weight: 650;
+}
+
+/* Fortschritt & Balken */
+.rt-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rt-progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+.rt-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.rt-bar--sm {
+  height: 6px;
+}
+.rt-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform-origin: left;
+  animation: rtGrow 0.6s var(--ease-out) both;
+  transition: width 0.35s var(--ease-out);
+}
+.rt-bar-fill--muted {
+  background: linear-gradient(90deg, rgba(255, 122, 61, 0.55), rgba(255, 154, 92, 0.75));
+}
+@keyframes rtGrow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.rt-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rt-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rt-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14.5px;
+}
+.rt-bar-head strong {
+  color: var(--text-2);
+}
+
+/* Präferenzen */
+.rt-pref .card-label {
+  margin-bottom: 12px;
+}
+.rt-hint {
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  margin-left: 4px;
+}
+.rt-range {
+  --fill: 50%;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.rt-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent) var(--fill), var(--surface-3) var(--fill));
+}
+.rt-range::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent) var(--fill), var(--surface-3) var(--fill));
+}
+.rt-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 4px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.rt-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 4px solid var(--accent);
+}
+.rt-range-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.rt-weapons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.rt-weapon {
+  position: relative;
+}
+.rt-weapon.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+.rt-weapon.is-active .sg-name {
+  color: var(--accent-2);
+}
+.rt-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.15s, transform 0.2s var(--ease-out);
+}
+.rt-check .ico {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.rt-weapon.is-active .rt-check {
+  opacity: 1;
+  transform: none;
+}
+
+/* Fragen */
+.rt-question h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.rt-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rt-answer {
+  min-height: 64px;
+  padding: 10px 14px;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s var(--ease);
+}
+.rt-answer:active {
+  transform: scale(0.98);
+}
+.rt-answer .choice-text strong {
+  font-weight: 600;
+  line-height: 1.35;
+}
+.rt-answer-key {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-weight: 800;
+  font-size: 14px;
+  transition: background 0.15s, color 0.15s;
+}
+.rt-answer.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+.rt-answer.is-active .rt-answer-key {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.rt-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.rt-nav > .btn {
+  flex: 1;
+}
+
+/* Ergebnis */
+.rt-top-label {
+  position: relative;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  color: var(--accent-2);
+}
+.rt-top-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rt-top-row h1 {
+  font-size: 26px;
+}
+.rt-top-pct {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--accent-2);
+  flex: none;
+}
+.rt-top .rt-bar {
+  position: relative;
+  height: 10px;
+  margin-bottom: 4px;
+}
+.rt-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text);
+}
+.rt-list li::marker {
+  color: var(--accent);
+}
+.rt-list--tips li {
+  color: var(--text-2);
+}
+.rt-explain {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.rt-explain summary {
+  cursor: pointer;
+  color: var(--accent-2);
+  font-weight: 600;
+  font-size: 14.5px;
+  min-height: 32px;
+}
+.rt-explain p {
+  margin: 6px 0 8px;
+}
+.rt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rt-actions .btn[disabled] {
+  opacity: 0.7;
+  box-shadow: none;
+}

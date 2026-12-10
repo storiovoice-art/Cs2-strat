@@ -15,6 +15,8 @@ export interface Page {
   update?: () => void;
   destroy?: () => void;
   fab?: { label: string; icon: string; onClick: () => void };
+  /** Optional: Zurück-Taste innerhalb der Seite behandeln (true = erledigt). */
+  onBack?: () => boolean;
 }
 
 export function sideBadge(side: Side | null) {
