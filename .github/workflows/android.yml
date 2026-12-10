@@ -1,0 +1,87 @@
+name: Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Java einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Android SDK einrichten
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Web-App bauen
+        run: npm run build
+
+      - name: Capacitor synchronisieren
+        run: npx cap sync android
+
+      - name: APK bauen
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: APK umbenennen
+        id: apk
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          NAME="StratPlanner-${GITHUB_RUN_NUMBER}-${SHORT_SHA}.apk"
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/${NAME}"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/StratPlanner.apk"
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+          ls -la out
+
+      - name: APK als Artefakt hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: out/${{ steps.apk.outputs.name }}
+          retention-days: 30
+
+      - name: Download-Seite (Release) aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # Pro Branch gibt es eine Vorab-Version "apk-<branch>" mit der neuesten APK.
+          TAG="apk-$(echo "$BRANCH" | tr '/' '-' )"
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" "out/StratPlanner.apk" "out/${{ steps.apk.outputs.name }}" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Strat Planner – neueste APK (${BRANCH})" \
+            --notes "Automatisch gebaut aus Commit ${GITHUB_SHA::7} (Build #${GITHUB_RUN_NUMBER}).
+
+          **Installation:** \`StratPlanner.apk\` auf dem Android-Handy herunterladen, antippen und Installation erlauben."

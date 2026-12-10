@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "de.stratplanner.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Bei Builds auf GitHub steigt die Versionsnummer automatisch, damit Updates sauber installiert werden.
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
+        versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,9 +23,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Fester Signaturschlüssel (liegt im Repo), damit jede neue APK als Update über die
+    // vorherige installiert werden kann und die gespeicherten Daten erhalten bleiben.
+    signingConfigs {
+        stratplanner {
+            storeFile file('strat-planner.keystore')
+            storePassword 'stratplanner'
+            keyAlias 'stratplanner'
+            keyPassword 'stratplanner'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.stratplanner
+        }
         release {
-            minifyEnabled true
+            signingConfig signingConfigs.stratplanner
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
